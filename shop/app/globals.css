@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/* Registering the colours lets the browser fade between themes from one place,
+   instead of putting a transition on every element. */
+@property --background { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #f2f0f7; }
+@property --foreground { syntax: "<color>"; inherits: true; initial-value: #17131f; }
+@property --quiet { syntax: "<color>"; inherits: true; initial-value: #4a4751; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #d1d0d2; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #5b2bd9; }
+@property --on-accent { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --radius-theme: var(--corner);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: "Instrument Sans Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .theme {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .theme-fade {
+    transition: --background 420ms ease, --surface 420ms ease, --foreground 420ms ease, --quiet 420ms ease,
+      --line 420ms ease, --accent 420ms ease, --on-accent 420ms ease;
+  }
+
+  .display {
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    font-size: calc(var(--size) * var(--display-scale));
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .size-hero { --size: clamp(3rem, 9vw, 8rem); }
+  .size-stage { --size: clamp(2.7rem, 6.2vw, 6rem); }
+  .size-page { --size: clamp(2.6rem, 6vw, 5rem); }
+  .size-section { --size: clamp(1.9rem, 3.4vw, 2.9rem); }
+  .size-card { --size: 1.5rem; }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 1.35rem;
+    border-radius: var(--corner);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    transition: transform 140ms ease, filter 140ms ease;
+  }
+  .button:hover { filter: brightness(1.08); }
+  .button:active { transform: scale(0.97); }
+  .button:disabled { filter: grayscale(1); opacity: 0.6; }
+  .button-plain { background: transparent; color: var(--foreground); box-shadow: inset 0 0 0 1.5px var(--foreground); }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.8rem;
+    border: 1.5px solid var(--quiet);
+    border-radius: min(var(--corner), 14px);
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  /* Photo tiles darken on hover, so white text stays readable and the tile feels pressed. */
+  .tile { position: relative; display: block; overflow: hidden; border-radius: var(--corner); color: #fff; isolation: isolate; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--speed) cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tile::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity var(--speed) ease; }
+  .tile::before { content: ""; position: absolute; inset: 35% 0 0; z-index: 1; background: linear-gradient(transparent, rgb(0 0 0 / 0.78)); }
+  .tile > .tile-text { position: absolute; inset: auto 0 0; z-index: 2; padding: 1.15rem; }
+  .tile:hover img, .tile:focus-visible img, .tile[data-active="true"] img { transform: scale(1.05); }
+  .tile:hover::after, .tile:focus-visible::after, .tile[data-active="true"]::after { opacity: 0.4; }
+
+  /* The row of doors on the homepage. */
+  .doors { --door-name: 1.6rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .door { height: 15rem; border-radius: 12px; }
+  .door .door-more { opacity: 0; transform: translateY(6px); transition: opacity 260ms ease, transform 260ms ease; }
+  .door[data-active="true"] .door-more { opacity: 1; transform: none; }
+
+  /* Every tagline sits in the same grid cell, so changing them never moves the page. */
+  .stack { display: grid; }
+  .stack > * { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity 260ms ease, transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .stack > [data-on="true"] { opacity: 1; transform: none; }
+
+  .tone { background: var(--surface); }
+}
+
+@media (min-width: 64rem) {
+  .doors { --door-name: clamp(0.98rem, 1.32vw, 1.4rem); flex-direction: row; gap: 6px; height: clamp(21rem, 54svh, 36rem); }
+  .door > .tile-text { padding: 1rem 0.7rem; }
+  .door { flex: 1 1 0; height: auto; min-width: 0; transition: flex-grow 520ms cubic-bezier(0.2, 0.75, 0.2, 1); }
+  .door[data-active="true"] { flex-grow: 3.4; }
+}
+
+/* The story photo grows as it is scrolled into place. Browsers without scroll timelines show it full size. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story { height: 190svh; }
+    .story-frame { animation: story-grow linear both; animation-timeline: --story; animation-range: entry 60% contain 55%; }
+    .story-text { animation: story-text linear both; animation-timeline: --story; animation-range: contain 45% contain 75%; }
+    .story { view-timeline: --story block; }
+  }
+}
+@keyframes story-grow { from { clip-path: inset(18% 26% round 28px); } to { clip-path: inset(0 0 round 0); } }
+@keyframes story-text { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+@keyframes bump { 40% { transform: scale(1.35); } }
+.bump { animation: bump 240ms ease; }
+
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
